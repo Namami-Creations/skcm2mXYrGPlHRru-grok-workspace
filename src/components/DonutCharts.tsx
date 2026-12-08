@@ -1,10 +1,6 @@
 import { useState } from "react";
 import type { CityBreakdown, Language, Outcome } from "@/lib/types";
 
-/**
- * 1. Interactive Segmented Rounded-Gap Donut Chart (inspired by Image 2 "Monthly activity")
- *    - Clicking or hovering any arc highlights/isolates that party/outcome across the entire dashboard.
- */
 export function InteractiveConsensusDonut({
   outcomes,
   totalCalls,
@@ -22,6 +18,7 @@ export function InteractiveConsensusDonut({
   const sorted = [...outcomes].sort((a, b) => b.pct - a.pct);
   const focusId = hoveredId ?? soloId;
   const focused = sorted.find((o) => o.id === focusId) ?? sorted[0];
+  const hovered = hoveredId ? sorted.find((o) => o.id === hoveredId) ?? null : null;
 
   const cx = 100;
   const cy = 100;
@@ -48,7 +45,7 @@ export function InteractiveConsensusDonut({
   const labelOf = (o: Outcome) => (lang === "hi" && o.labelHi ? o.labelHi : o.label);
 
   return (
-    <div className="flex flex-col items-center justify-between rounded border border-line/80 bg-bg/75 p-3">
+    <div className="flex flex-col items-center justify-between rounded-lg border border-line/80 bg-bg/75 p-3">
       <div className="flex w-full items-center justify-between font-mono text-[10px] text-muted">
         <span className="uppercase tracking-wider">Vote Share Donut</span>
         <span className="text-primary">Click slice to isolate</span>
@@ -56,19 +53,7 @@ export function InteractiveConsensusDonut({
 
       <div className="relative my-2 flex items-center justify-center">
         <svg viewBox="0 0 200 200" className="size-48 overflow-visible sm:size-52">
-          {/* Outer Breathing Halo */}
-          <circle
-            cx={cx}
-            cy={cy}
-            r={r + 14}
-            fill="none"
-            stroke={focused?.color ?? "#0d9488"}
-            strokeOpacity="0.22"
-            strokeWidth="2"
-            className="animate-pulse"
-          />
-          {/* Outer Battleground Share Donut Track */}
-          <circle cx={cx} cy={cy} r={r} fill="none" stroke="#dff1ee" strokeWidth="18" />
+          <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--color-track)" strokeWidth="18" />
           {segments.map(({ outcome, startDeg, dashLen, dashGap }) => {
             if (outcome.pct <= 0) return null;
             const isActive = focusId === outcome.id;
@@ -94,7 +79,6 @@ export function InteractiveConsensusDonut({
             );
           })}
 
-          {/* Inner Concentric Goal-Race Rings for Top 2 Contenders (Image reference style) */}
           {sorted.slice(0, 2).map((o, idx) => {
             const innerR = 49 - idx * 9;
             const innerCirc = 2 * Math.PI * innerR;
@@ -107,7 +91,7 @@ export function InteractiveConsensusDonut({
                   cy={cy}
                   r={innerR}
                   fill="none"
-                  stroke="#e6f6f3"
+                  stroke="var(--color-track)"
                   strokeWidth="5"
                 />
                 <circle
@@ -128,7 +112,6 @@ export function InteractiveConsensusDonut({
           })}
         </svg>
 
-        {/* Center Battleground Readout */}
         {focused && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
             <span
@@ -141,13 +124,41 @@ export function InteractiveConsensusDonut({
               {focused.pct.toFixed(1)}%
             </span>
             <span className="font-mono text-[9px] text-muted tabular-nums">
-              {focused.rawVotes} / {totalCalls}
+              {focused.rawVotes.toLocaleString("en-IN")} / {totalCalls.toLocaleString("en-IN")}
             </span>
+          </div>
+        )}
+
+        {/* Interactive Hover Tooltip Popup showing Exact Vote Counts */}
+        {hovered && (
+          <div
+            role="tooltip"
+            className="animate-tooltip-enter pointer-events-none absolute -top-2 right-0 z-30 w-48 rounded-lg border border-line bg-surface p-2.5 font-mono text-[10px] shadow-lg tabular-nums"
+          >
+            <div className="flex items-center justify-between gap-1.5 border-b border-line pb-1">
+              <span className="truncate font-bold text-fg">{labelOf(hovered)}</span>
+              <span className="font-extrabold" style={{ color: hovered.color }}>
+                {hovered.pct.toFixed(1)}%
+              </span>
+            </div>
+            <div className="mt-1 space-y-0.5 text-muted">
+              <div className="flex justify-between">
+                <span>Exact Votes</span>
+                <span className="font-bold text-fg">
+                  {hovered.rawVotes.toLocaleString("en-IN")} / {totalCalls.toLocaleString("en-IN")}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Top 5% / MRP</span>
+                <span className="font-semibold text-fg">
+                  {hovered.superPct.toFixed(0)}% / {hovered.balancedPct.toFixed(0)}%
+                </span>
+              </div>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Compact Legend with Dotted Leaders (Image 1 & 2 fusion) */}
       <div className="w-full space-y-1.5 font-mono text-[11px]">
         {sorted.map((o) => {
           const isSelected = soloId === o.id;
@@ -165,6 +176,9 @@ export function InteractiveConsensusDonut({
               <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: o.color }} />
               <span className="truncate text-fg/90">{labelOf(o)}</span>
               <span className="flex-1 border-b border-dotted border-line/80" />
+              <span className="text-[10px] text-muted tabular-nums">
+                {o.rawVotes.toLocaleString("en-IN")}
+              </span>
               <span className="font-bold tabular-nums text-fg">{o.pct.toFixed(1)}%</span>
             </button>
           );
@@ -174,9 +188,6 @@ export function InteractiveConsensusDonut({
   );
 }
 
-/**
- * 2. Glowing Conviction Stream Funnel (inspired by Image 1 "Details" horizontal stream graph)
- */
 export function ConvictionStreamFunnel({
   totalRawVotes,
   verifiedPct,
@@ -189,18 +200,22 @@ export function ConvictionStreamFunnel({
   const engagedPct = Math.min(98, Math.round(verifiedPct));
   const verified1xPct = Math.max(12, Math.round(verifiedPct * 0.78));
   const stages = [
-    { label: "Opened Battle", val: `${totalRawVotes + sybilsBlocked}`, pct: 100, color: "#2fce8a" },
-    { label: "Passed PoW Shield", val: `${totalRawVotes}`, pct: engagedPct, color: "#fbbf24" },
-    { label: "OTP Verified 1.0x", val: `${Math.round((totalRawVotes * verifiedPct) / 100)}`, pct: verified1xPct, color: "#f97316" },
+    { label: "Attempts Screened", val: `${totalRawVotes + sybilsBlocked}`, pct: 100 },
+    { label: "Passed 12-bit PoW", val: `${totalRawVotes}`, pct: engagedPct },
+    {
+      label: "OTP Verified 1.0x",
+      val: `${Math.round((totalRawVotes * verifiedPct) / 100)}`,
+      pct: verified1xPct,
+    },
   ];
 
   return (
-    <div className="rounded border border-line/80 bg-bg/75 p-3">
+    <div className="rounded-lg border border-line/80 bg-bg/75 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
         <span className="uppercase tracking-wider text-muted">
-          Voter Verification & Conviction Stream
+          Voter Verification & Conviction Funnel
         </span>
-        <span className="text-primary">Zero-Bot Funnel</span>
+        <span className="text-primary">12-bit SHA-256 PoW</span>
       </div>
 
       <div className="mt-3 grid grid-cols-3 gap-2 font-mono">
@@ -214,35 +229,49 @@ export function ConvictionStreamFunnel({
         ))}
       </div>
 
-      <svg viewBox="0 0 600 90" className="mt-2 h-20 w-full">
+      <svg viewBox="0 0 600 84" className="mt-2 h-16 w-full">
         <defs>
           <linearGradient id="streamGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#2fce8a" stopOpacity="0.85" />
-            <stop offset="50%" stopColor="#fbbf24" stopOpacity="0.8" />
-            <stop offset="100%" stopColor="#f97316" stopOpacity="0.9" />
+            <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.85" />
+            <stop offset="50%" stopColor="#f59e0b" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#ea580c" stopOpacity="0.9" />
           </linearGradient>
         </defs>
-        {/* Outer soft glow band */}
         <path
-          d="M 10,36 C 140,36 180,18 300,18 C 420,18 460,6 590,6 L 590,84 C 460,84 420,72 300,72 C 180,72 140,54 10,54 Z"
+          d="M 10,32 C 140,32 180,16 300,16 C 420,16 460,6 590,6 L 590,78 C 460,78 420,68 300,68 C 180,68 140,52 10,52 Z"
           fill="url(#streamGrad)"
-          opacity="0.22"
+          opacity="0.2"
         />
-        {/* Core stream band */}
         <path
-          d="M 10,41 C 140,41 180,30 300,30 C 420,30 460,22 590,22 L 590,68 C 460,68 420,60 300,60 C 180,60 140,49 10,49 Z"
+          d="M 10,38 C 140,38 180,28 300,28 C 420,28 460,20 590,20 L 590,64 C 460,64 420,56 300,56 C 180,56 140,46 10,46 Z"
           fill="url(#streamGrad)"
           opacity="0.8"
         />
         {[80, 300, 520].map((x, idx) => (
           <g key={x}>
-            <line x1={x} y1="6" x2={x} y2="84" stroke="#0d2f2c" strokeOpacity="0.25" strokeDasharray="3 3" />
-            <rect x={x - 22} y="2" width="44" height="16" rx="8" fill="#ffffff" stroke="#cce6e1" />
+            <line
+              x1={x}
+              y1="6"
+              x2={x}
+              y2="78"
+              stroke="var(--color-fg)"
+              strokeOpacity="0.25"
+              strokeDasharray="3 3"
+            />
+            <rect
+              x={x - 22}
+              y="2"
+              width="44"
+              height="16"
+              rx="8"
+              fill="var(--color-surface)"
+              stroke="var(--color-line)"
+            />
             <text
               x={x}
               y="13"
               textAnchor="middle"
-              fill="#0d2f2c"
+              fill="var(--color-fg)"
               fontSize="9"
               fontFamily="JetBrains Mono, monospace"
             >
@@ -255,10 +284,6 @@ export function ConvictionStreamFunnel({
   );
 }
 
-/**
- * 3. Overlapping City Bubble Cluster (inspired by Image 2 "Servers" overlapping circles)
- *    + 240-Degree Trust Arc (inspired by Image 1 "Borrowers by State")
- */
 export function CityBubbleAndArcRow({
   cities,
   outcomes,
@@ -270,15 +295,18 @@ export function CityBubbleAndArcRow({
   onSelectCity: (city: string) => void;
   selectedCity?: string;
 }) {
+  const [hoveredCityName, setHoveredCityName] = useState<string | null>(null);
   const top3 = cities.slice(0, 3);
   if (top3.length === 0) return null;
+  const hoveredCity = hoveredCityName
+    ? top3.find((c) => c.city === hoveredCityName) ?? null
+    : null;
 
   const totalTop3Votes = top3.reduce((s, c) => s + c.totalVotes, 0);
   const avgVerified = Math.round(
     top3.reduce((s, c) => s + c.verifiedSharePct, 0) / Math.max(1, top3.length),
   );
 
-  // 240-degree thin gradient arc
   const r = 46;
   const cx = 64;
   const cy = 60;
@@ -287,20 +315,19 @@ export function CityBubbleAndArcRow({
   const filledLen = (avgVerified / 100) * arcLen;
 
   const bubbleCoords = [
-    { cx: 88, cy: 76, r: 46, color: "#2fce8a" },
+    { cx: 88, cy: 76, r: 44, color: "#14b8a6" },
     { cx: 146, cy: 52, r: 34, color: "#f97316" },
     { cx: 138, cy: 102, r: 26, color: "#38bdf8" },
   ];
 
   return (
     <div className="mt-3 grid gap-3 sm:grid-cols-2">
-      {/* Left: 240° Arc Donut + Dotted Leader Breakdown */}
-      <div className="flex items-center gap-4 rounded border border-line/80 bg-bg/80 p-3">
+      <div className="flex items-center gap-4 rounded-lg border border-line/80 bg-bg/80 p-3">
         <div className="relative shrink-0">
           <svg viewBox="0 0 128 112" className="h-24 w-28">
             <defs>
               <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#2fce8a" />
+                <stop offset="0%" stopColor="#14b8a6" />
                 <stop offset="50%" stopColor="#fbbf24" />
                 <stop offset="100%" stopColor="#f97316" />
               </linearGradient>
@@ -310,7 +337,7 @@ export function CityBubbleAndArcRow({
               cy={cy}
               r={r}
               fill="none"
-              stroke="#dff1ee"
+              stroke="var(--color-track)"
               strokeWidth="6"
               strokeLinecap="round"
               strokeDasharray={`${arcLen} ${fullCirc - arcLen}`}
@@ -349,7 +376,7 @@ export function CityBubbleAndArcRow({
               >
                 <span
                   className="size-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: bubbleCoords[idx]?.color ?? "#2fce8a" }}
+                  style={{ backgroundColor: bubbleCoords[idx]?.color ?? "#14b8a6" }}
                 />
                 <span className="truncate text-fg">{c.city}</span>
                 <span className="flex-1 border-b border-dotted border-line" />
@@ -362,11 +389,10 @@ export function CityBubbleAndArcRow({
         </div>
       </div>
 
-      {/* Right: Overlapping City Bubble Cluster */}
-      <div className="flex items-center justify-between rounded border border-line/80 bg-bg/80 p-3">
+      <div className="relative flex items-center justify-between rounded-lg border border-line/80 bg-bg/80 p-3">
         <div className="font-mono">
-          <p className="text-[10px] uppercase text-muted">Battleground Clusters</p>
-          <p className="mt-1 text-xs text-fg/90">Click any city bubble to inspect local split</p>
+          <p className="text-[10px] uppercase text-muted">Regional Clusters</p>
+          <p className="mt-1 text-xs text-fg/90">Hover or click a city bubble for exact votes</p>
           <div className="mt-2 flex flex-wrap gap-2 text-[10px] text-muted">
             {top3.map((c, idx) => (
               <span key={c.city} className="flex items-center gap-1">
@@ -380,7 +406,11 @@ export function CityBubbleAndArcRow({
           </div>
         </div>
 
-        <svg viewBox="0 0 210 135" className="h-28 w-44 shrink-0">
+        <svg
+          viewBox="0 0 210 135"
+          className="h-28 w-44 shrink-0"
+          onMouseLeave={() => setHoveredCityName(null)}
+        >
           {top3.map((c, idx) => {
             const b = bubbleCoords[idx];
             if (!b) return null;
@@ -389,6 +419,7 @@ export function CityBubbleAndArcRow({
               <g
                 key={c.city}
                 className="cursor-pointer transition-transform hover:scale-105"
+                onMouseEnter={() => setHoveredCityName(c.city)}
                 onClick={() => onSelectCity(c.city)}
               >
                 <circle
@@ -396,15 +427,15 @@ export function CityBubbleAndArcRow({
                   cy={b.cy}
                   r={b.r}
                   fill={b.color}
-                  fillOpacity="0.22"
+                  fillOpacity={hoveredCityName === c.city ? "0.34" : "0.22"}
                   stroke={b.color}
-                  strokeWidth={selectedCity === c.city ? 2.5 : 1.5}
+                  strokeWidth={selectedCity === c.city || hoveredCityName === c.city ? 2.5 : 1.5}
                 />
                 <text
                   x={b.cx}
                   y={b.cy - 2}
                   textAnchor="middle"
-                  fill="#0d2f2c"
+                  fill="var(--color-fg)"
                   fontSize={idx === 0 ? "13" : "11"}
                   fontWeight="bold"
                   fontFamily="JetBrains Mono, monospace"
@@ -415,7 +446,7 @@ export function CityBubbleAndArcRow({
                   x={b.cx}
                   y={b.cy + 11}
                   textAnchor="middle"
-                  fill="#4b746f"
+                  fill="var(--color-muted)"
                   fontSize="8.5"
                   fontFamily="JetBrains Mono, monospace"
                 >
@@ -425,6 +456,38 @@ export function CityBubbleAndArcRow({
             );
           })}
         </svg>
+
+        {hoveredCity && (
+          <div
+            role="tooltip"
+            className="animate-tooltip-enter pointer-events-none absolute right-2 bottom-full z-30 mb-1.5 w-52 rounded-lg border border-line bg-surface p-2.5 font-mono text-[10px] shadow-lg tabular-nums"
+          >
+            <div className="flex items-center justify-between border-b border-line pb-1">
+              <span className="font-bold text-fg">{hoveredCity.city}</span>
+              <span className="font-bold text-primary">
+                {hoveredCity.totalVotes.toLocaleString("en-IN")} votes
+              </span>
+            </div>
+            <div className="mt-1 space-y-0.5 text-muted">
+              <div className="flex justify-between">
+                <span>Verified Share</span>
+                <span className="font-semibold text-fg">{hoveredCity.verifiedSharePct}%</span>
+              </div>
+              {outcomes.slice(0, 3).map((o) => {
+                const share = hoveredCity.shares[o.id] ?? 0;
+                const estCount = Math.round((share / 100) * hoveredCity.totalVotes);
+                return (
+                  <div key={o.id} className="flex justify-between">
+                    <span className="truncate">{o.label}</span>
+                    <span className="font-bold text-fg">
+                      {estCount} ({share.toFixed(0)}%)
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

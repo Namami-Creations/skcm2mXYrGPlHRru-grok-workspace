@@ -1,55 +1,379 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ==========================================================================
+   ARCTIC CRYSTAL — Tailwind v4 Dual-Mode Theme
+   Light Mode: Multicolour 4-stop Chameleon Crystal with iridescent glass & drift
+   Dark Mode:  Deep Arctic Slate — flat canvas, zero gradient, zero drift
+   Fonts:      Plus Jakarta Sans + JetBrains Mono
+   ========================================================================== */
 
 @theme {
-  --color-bg: #f2faf9;
+  /* Core Palette Tokens (Light Mode Defaults) */
+  --color-bg: #cffafe;
   --color-surface: #ffffff;
-  --color-surface-elevated: #e6f6f3;
-  --color-line: #cce6e1;
-  --color-fg: #0d2f2c;
-  --color-muted: #4b746f;
-  --color-primary: #0d9488;
-  --color-accent: #ea580c;
-  --color-cyan: #0284c7;
+  --color-elevated: #ecfeff;
+  --color-surface-elevated: #ecfeff;
+  --color-sunken: #a5f3fc;
+  --color-track: #a5b4fc;
+  --color-line: #67e8f9;
+  --color-fg: #082f49;
+  --color-inverse-fg: #ffffff;
+  --color-muted: #0369a1;
+  --color-primary: #0284c7;
+  --color-primary-hover: #0369a1;
+  --color-primary-soft: #bae6fd;
+  --color-accent: #7c3aed;
+  --color-cyan: #0891b2;
   --color-crimson: #e11d48;
-  --color-gold: #d97706;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-gold: #ca8a04;
+
+  /* Chameleon Gradient Stops (Light Mode) */
+  --chameleon-1: #a5f3fc;
+  --chameleon-2: #67e8f9;
+  --chameleon-3: #c4b5fd;
+  --chameleon-4: #fbcfe8;
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Dark Analytics Mode (inspired by deep-navy financial & telemetry dashboards) */
+:root {
+  /* Motion & Elevation Curves */
+  --arctic-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --apple-ease: var(--arctic-ease);
+
+  /* Tinted Crystal Surfaces (18–22% chameleon mix into white — reads tinted, never flat white) */
+  --arctic-surface-tint: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-surface) 80%, var(--chameleon-1) 20%) 0%,
+    color-mix(in srgb, var(--color-surface) 82%, var(--chameleon-3) 18%) 55%,
+    color-mix(in srgb, var(--color-surface) 81%, var(--chameleon-4) 19%) 100%
+  );
+  --arctic-surface-solid: color-mix(in srgb, var(--color-surface) 79%, var(--chameleon-1) 21%);
+  --arctic-elevated-tint: color-mix(in srgb, var(--color-elevated) 80%, var(--chameleon-2) 20%);
+
+  /* Glass Surface & Iridescent Sheen */
+  --glass-bg: color-mix(in srgb, var(--color-surface) 72%, var(--chameleon-1) 28%);
+  --arctic-glass-sheen: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--chameleon-1) 42%, transparent) 0%,
+    color-mix(in srgb, var(--chameleon-2) 38%, transparent) 33%,
+    color-mix(in srgb, var(--chameleon-3) 40%, transparent) 66%,
+    color-mix(in srgb, var(--chameleon-4) 42%, transparent) 100%
+  );
+
+  /* 3-Stop Primary & Track Gradients */
+  --arctic-primary-gradient: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-cyan) 54%,
+    var(--chameleon-3) 100%
+  );
+  --arctic-primary-gradient-hover: linear-gradient(
+    135deg,
+    var(--color-primary-hover) 0%,
+    var(--color-primary) 50%,
+    var(--color-accent) 100%
+  );
+  --arctic-track-fill: linear-gradient(
+    90deg,
+    var(--color-primary) 0%,
+    var(--color-cyan) 55%,
+    var(--chameleon-3) 100%
+  );
+
+  /* Shadows & Double Teal+Cyan Glow */
+  --shadow-surface:
+    0 1px 2px rgba(8, 47, 73, 0.06),
+    0 10px 28px -12px rgba(2, 132, 199, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --shadow-surface-hover:
+    0 4px 12px -2px rgba(8, 145, 178, 0.16),
+    0 16px 34px -14px rgba(124, 58, 237, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-primary-glow:
+    0 4px 16px -2px rgba(8, 145, 178, 0.44),
+    0 10px 28px -6px rgba(2, 132, 199, 0.36);
+}
+
+/* ==========================================================================
+   DARK MODE OVERRIDES — Flat Deep Arctic Slate (No Gradient, No Drift)
+   ========================================================================== */
 [data-theme="dark"] {
-  --color-bg: #0b162c;
-  --color-surface: #112240;
-  --color-surface-elevated: #172e54;
-  --color-line: #233f6e;
-  --color-fg: #e6f6f4;
-  --color-muted: #8fb3c9;
-  --color-primary: #14b8a6;
-  --color-accent: #fb923c;
-  --color-cyan: #38bdf8;
+  --color-bg: #040d14;
+  --color-surface: #0a1620;
+  --color-elevated: #0f1f2c;
+  --color-surface-elevated: #0f1f2c;
+  --color-sunken: #02080d;
+  --color-track: #152a3a;
+  --color-line: #1c3548;
+  --color-fg: #e8f4fa;
+  --color-inverse-fg: #040d14;
+  --color-muted: #7a9bb0;
+  --color-primary: #38bdf8;
+  --color-primary-hover: #7dd3fc;
+  --color-primary-soft: #0c4a6e;
+  --color-accent: #a78bfa;
+  --color-cyan: #22d3ee;
   --color-crimson: #fb7185;
   --color-gold: #fbbf24;
+
+  /* Flat dark surfaces — no multicolour tint or sheen */
+  --arctic-surface-tint: var(--color-surface);
+  --arctic-surface-solid: var(--color-surface);
+  --arctic-elevated-tint: var(--color-elevated);
+  --glass-bg: rgba(10, 22, 32, 0.86);
+  --arctic-glass-sheen: none;
+
+  --arctic-primary-gradient: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-cyan) 60%,
+    var(--color-accent) 100%
+  );
+  --arctic-primary-gradient-hover: linear-gradient(
+    135deg,
+    var(--color-primary-hover) 0%,
+    var(--color-cyan) 60%,
+    var(--color-accent) 100%
+  );
+  --arctic-track-fill: linear-gradient(
+    90deg,
+    var(--color-primary) 0%,
+    var(--color-cyan) 60%,
+    var(--color-accent) 100%
+  );
+
+  --shadow-surface:
+    0 1px 2px rgba(0, 0, 0, 0.42),
+    0 12px 28px -14px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(232, 244, 250, 0.04);
+  --shadow-surface-hover:
+    0 4px 12px rgba(0, 0, 0, 0.5),
+    0 18px 36px -14px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(56, 189, 248, 0.12);
+  --shadow-primary-glow:
+    0 4px 16px -3px rgba(34, 211, 238, 0.34),
+    0 8px 24px -6px rgba(56, 189, 248, 0.28);
+}
+
+/* ==========================================================================
+   BASE LAYER & LIGHT-MODE CHAMELEON CANVAS + 30s HUE-ROTATE DRIFT
+   ========================================================================== */
+@keyframes arctic-hue-drift {
+  0%,
+  100% {
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    filter: hue-rotate(10deg);
+  }
 }
 
 @layer base {
-  html,
-  body {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     background-color: var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-sans);
   }
 
-  @media (max-width: 375px) {
-    html {
-      font-size: 16px;
-    }
+  body {
+    position: relative;
+    z-index: 0;
+    min-height: 100dvh;
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    transition: background-color 240ms var(--arctic-ease), color 200ms var(--arctic-ease);
+  }
+
+  /* Dedicated fixed backdrop layer prevents filter from trapping sticky/fixed children */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--color-bg);
+    background-image:
+      radial-gradient(circle at 0% 0%, var(--chameleon-1) 0%, transparent 52%),
+      radial-gradient(circle at 100% 0%, var(--chameleon-2) 0%, transparent 52%),
+      radial-gradient(circle at 100% 100%, var(--chameleon-3) 0%, transparent 54%),
+      radial-gradient(circle at 0% 100%, var(--chameleon-4) 0%, transparent 54%),
+      linear-gradient(
+        135deg,
+        var(--chameleon-1) 0%,
+        var(--chameleon-2) 34%,
+        var(--chameleon-3) 68%,
+        var(--chameleon-4) 100%
+      );
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    animation: arctic-hue-drift 30s ease-in-out infinite;
+    will-change: filter;
+  }
+
+  /* Dark mode: completely flat background, no gradient, no drift */
+  [data-theme="dark"] body::before {
+    background-image: none;
+    background-color: var(--color-bg);
+    animation: none;
+    filter: none;
+    will-change: auto;
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
   }
 }
 
-.glow-primary {
-  box-shadow: 0 6px 20px -6px rgba(13, 148, 136, 0.28);
+/* ==========================================================================
+   ARCTIC CRYSTAL COMPONENT PRIMITIVES & DROP-IN APP COMPATIBILITY
+   ========================================================================== */
+
+/* Canvas wrapper allows the fixed chameleon backdrop to breathe through in light mode */
+.arctic-canvas,
+.apple-canvas {
+  background-color: transparent;
 }
 
+[data-theme="dark"] .arctic-canvas,
+[data-theme="dark"] .apple-canvas {
+  background-color: var(--color-bg);
+  background-image: none;
+}
+
+/* Tinted Crystal Cards (18–22% chameleon tint mixed into white in light mode; flat in dark) */
+.arctic-surface,
+.apple-surface {
+  background: var(--arctic-surface-tint);
+  box-shadow: var(--shadow-surface);
+  transition:
+    box-shadow 220ms var(--arctic-ease),
+    border-color 200ms var(--arctic-ease),
+    transform 220ms var(--arctic-ease);
+}
+
+/* Automatic 18–22% chameleon tint on standard Tailwind bg-surface cards in light mode */
+:root:not([data-theme="dark"]) .bg-surface {
+  background-color: var(--arctic-surface-solid);
+  background-image: var(--arctic-surface-tint);
+}
+
+:root:not([data-theme="dark"]) .bg-surface-elevated,
+:root:not([data-theme="dark"]) .bg-elevated {
+  background-color: var(--arctic-elevated-tint);
+}
+
+:root:not([data-theme="dark"]) .bg-bg {
+  background-color: color-mix(in srgb, var(--color-bg) 52%, var(--color-surface) 48%);
+}
+
+:root:not([data-theme="dark"]) .apple-canvas.bg-bg {
+  background-color: transparent;
+}
+
+.arctic-surface-interactive:hover,
+.apple-surface-interactive:hover {
+  box-shadow: var(--shadow-surface-hover);
+}
+
+/* Frosted Glass Panels with 4-Hue Iridescent ::before Sheen (Light Mode) */
+.arctic-glass,
+.apple-glass {
+  position: sticky;
+  overflow: clip;
+  background-color: var(--glass-bg);
+  backdrop-filter: saturate(185%) blur(20px);
+  -webkit-backdrop-filter: saturate(185%) blur(20px);
+}
+
+.arctic-glass.fixed,
+.apple-glass.fixed {
+  position: fixed;
+}
+
+.arctic-glass::before,
+.apple-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--arctic-glass-sheen);
+  opacity: 0.48;
+}
+
+.arctic-glass > *,
+.apple-glass > * {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="dark"] .arctic-glass::before,
+[data-theme="dark"] .apple-glass::before {
+  display: none;
+}
+
+/* Primary Buttons — 3-Stop Gradient (primary -> cyan -> chameleon-3) + Teal/Cyan Double Glow */
+.arctic-btn-primary,
+.btn-primary {
+  background-image: var(--arctic-primary-gradient);
+  color: var(--color-inverse-fg);
+  box-shadow: var(--shadow-primary-glow);
+  transition:
+    filter 180ms var(--arctic-ease),
+    box-shadow 200ms var(--arctic-ease),
+    transform 160ms var(--arctic-ease);
+}
+
+.arctic-btn-primary:hover,
+.btn-primary:hover {
+  background-image: var(--arctic-primary-gradient-hover);
+  filter: brightness(1.03);
+}
+
+/* Apply 3-stop gradient + double glow to existing primary CTA buttons across the app */
+button.bg-primary,
+a.bg-primary {
+  background-image: var(--arctic-primary-gradient);
+  box-shadow: var(--shadow-primary-glow);
+  transition:
+    filter 180ms var(--arctic-ease),
+    box-shadow 200ms var(--arctic-ease),
+    transform 160ms var(--arctic-ease);
+}
+
+button.bg-primary:hover,
+a.bg-primary:hover {
+  background-image: var(--arctic-primary-gradient-hover);
+}
+
+/* Dark mode optical legibility on bright sky primary (#38bdf8) buttons */
+[data-theme="dark"] button.bg-primary.text-white,
+[data-theme="dark"] a.bg-primary.text-white {
+  color: var(--color-inverse-fg);
+}
+
+/* Track Fills — primary -> cyan -> chameleon-3 gradient */
+.arctic-track-fill,
+.bg-track > .bg-primary {
+  background-image: var(--arctic-track-fill);
+}
+
+.glow-primary {
+  box-shadow: var(--shadow-primary-glow);
+}
+
+/* ==========================================================================
+   UTILITY & MICRO-INTERACTION ANIMATIONS
+   ========================================================================== */
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
@@ -58,89 +382,37 @@
   scrollbar-width: none;
 }
 
-@keyframes live-ping {
-  75%,
-  100% {
-    transform: scale(2.1);
-    opacity: 0;
-  }
-}
-
-.live-ping {
-  animation: live-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@keyframes tile-breathe {
-  0%,
-  100% {
-    box-shadow: 0 2px 12px -4px rgba(13, 148, 136, 0.16);
-  }
-  50% {
-    box-shadow: 0 8px 28px -2px rgba(13, 148, 136, 0.42);
-  }
-}
-
-.tile-breathe {
-  animation: tile-breathe 2.6s ease-in-out infinite;
-}
-
-@keyframes card-heartbeat {
-  0%,
-  88%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(13, 148, 136, 0);
-  }
-  94% {
-    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
-  }
-}
-
-.card-heartbeat {
-  animation: card-heartbeat 8s ease-in-out infinite;
-}
-
-@keyframes clash-spark {
-  0%,
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0.9;
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.35);
-    opacity: 1;
-  }
-}
-
-.clash-spark {
-  animation: clash-spark 1.1s ease-in-out infinite;
-}
-
 @keyframes float-up {
   0% {
-    transform: translateY(4px) scale(0.9);
+    transform: translateY(4px) scale(0.92);
     opacity: 0;
   }
   20% {
-    transform: translateY(-4px) scale(1.08);
+    transform: translateY(-4px) scale(1.06);
     opacity: 1;
   }
   100% {
-    transform: translateY(-28px) scale(1);
+    transform: translateY(-26px) scale(1);
     opacity: 0;
   }
 }
 
 .animate-float-up {
-  animation: float-up 1.2s ease-out forwards;
+  animation: float-up 1.2s var(--arctic-ease) forwards;
 }
 
-@keyframes liquid-shimmer {
+@keyframes bar-sheen {
   0% {
-    transform: translateX(-100%);
+    transform: translateX(-120%);
   }
   100% {
-    transform: translateX(200%);
+    transform: translateX(220%);
   }
+}
+
+.liquid-shimmer {
+  position: relative;
+  overflow: hidden;
 }
 
 .liquid-shimmer::after {
@@ -148,6 +420,44 @@
   position: absolute;
   inset: 0;
   width: 45%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-  animation: liquid-shimmer 2.8s ease-in-out infinite;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-120%);
+  animation: bar-sheen 2.8s var(--arctic-ease) infinite;
+  pointer-events: none;
+}
+
+@keyframes tooltip-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-tooltip-enter {
+  animation: tooltip-enter 160ms var(--arctic-ease) forwards;
+}
+
+/* Reduced Motion Guard — halts hue-rotate drift & decorative motion cleanly */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  body::before {
+    animation: none !important;
+    filter: none !important;
+  }
+  .liquid-shimmer::after,
+  .animate-float-up,
+  .animate-tooltip-enter {
+    animation: none !important;
+  }
 }

@@ -1,21 +1,26 @@
-import { ShieldCheck, Smartphone, X } from "lucide-react";
+import { Mail, ShieldCheck, Smartphone, X } from "lucide-react";
 import { useState } from "react";
+import { CITY_TO_STATE } from "@/lib/forecastMath";
 import type { UserProfile } from "@/lib/types";
+
+const CITIES = Object.keys(CITY_TO_STATE);
 
 export function VerifyModal({
   user,
   onClose,
   onVerified,
+  onOpenAccountSignIn,
 }: {
   user: UserProfile;
   onClose: () => void;
   onVerified: (updated: UserProfile) => void;
+  onOpenAccountSignIn?: () => void;
 }) {
   const [phone, setPhone] = useState("");
   const [handle, setHandle] = useState(user.handle);
   const [city, setCity] = useState(user.city || "Lucknow");
   const [otpSent, setOtpSent] = useState(false);
-  const [devOtp, setDevOtp] = useState<string | null>(null);
+  const [sandboxOtp, setSandboxOtp] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -30,12 +35,12 @@ export function VerifyModal({
         body: JSON.stringify({ token: user.token, phone }),
       });
       const data = await res.json();
-      if (!data.ok) {
+      if (!res.ok || !data.ok) {
         setError(data.reason || "Could not send OTP.");
         return;
       }
       setOtpSent(true);
-      setDevOtp(data.devOtpPreview ?? "123456");
+      setSandboxOtp(typeof data.sandboxOtp === "string" ? data.sandboxOtp : null);
     } catch {
       setError("Network error sending OTP.");
     } finally {
@@ -53,7 +58,7 @@ export function VerifyModal({
         body: JSON.stringify({ token: user.token, code, handle, city }),
       });
       const data = await res.json();
-      if (!data.ok) {
+      if (!res.ok || !data.ok) {
         setError(data.reason || "Invalid OTP.");
         return;
       }
@@ -67,57 +72,66 @@ export function VerifyModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded border border-primary/40 bg-surface p-4 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-line pb-2.5">
-          <div className="flex items-center gap-2 font-mono text-xs font-bold text-primary uppercase">
-            <ShieldCheck className="size-4" />
-            Anti-IT-Cell Human Verification (1.0x Weight)
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-md rounded-xl border border-primary/40 bg-surface p-5 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-line pb-3">
+          <div className="flex items-center gap-2 text-sm font-bold text-fg">
+            <ShieldCheck className="size-4 text-primary" />
+            Unlock 1.0x Verified Weight
           </div>
-          <button type="button" onClick={onClose} className="rounded p-1 text-muted hover:text-fg">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close verification modal"
+            className="rounded p-1 text-muted hover:text-fg"
+          >
             <X className="size-4" />
           </button>
         </div>
 
         <p className="mt-3 text-xs leading-relaxed text-muted">
-          Guest ballots carry <strong className="text-fg">0.25x weight</strong> to block bot farms. Verify your Indian mobile number (zero bank/PAN KYC) to unlock{" "}
-          <strong className="text-primary">1.0x full vote weight</strong> and accuracy league badges.
+          Guest calls carry <strong className="text-fg">0.25x weight</strong> to stop automated bots. Sign in with your email account (zero phone number required) or verify a +91 number to unlock{" "}
+          <strong className="text-primary">1.0x full weight</strong> and cross-device portfolio sync.
         </p>
 
-        <div className="mt-4 space-y-3 font-mono text-xs">
+        {onOpenAccountSignIn && (
+          <div className="mt-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenAccountSignIn();
+              }}
+              className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-bold text-white transition-transform hover:brightness-110 active:scale-[0.98]"
+            >
+              <Mail className="size-4" />
+              Continue with Email Account (1.0x + Cross-Device Sync)
+            </button>
+          </div>
+        )}
+
+        <div className="mt-4 space-y-3 border-t border-line pt-3 font-mono text-xs">
+          <p className="text-[11px] font-semibold text-muted">Or verify with Indian mobile OTP (+91)</p>
           <div>
-            <label className="block text-[10px] uppercase text-muted">Your Public Handle</label>
+            <label className="block text-[10px] uppercase text-muted">Public Handle</label>
             <input
               value={handle}
               onChange={(e) => setHandle(e.target.value)}
-              className="mt-1 w-full rounded border border-line bg-bg px-3 py-2 text-fg outline-none focus:border-primary"
+              className="mt-1 w-full rounded-md border border-line bg-bg px-3 py-2 text-fg outline-none focus:border-primary"
               placeholder="e.g. Lucknow_Analyst"
             />
           </div>
 
           <div>
-            <label className="block text-[10px] uppercase text-muted">City / Constituency</label>
+            <label className="block text-[10px] uppercase text-muted">City / State Hub</label>
             <select
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="mt-1 w-full rounded border border-line bg-bg px-3 py-2 text-fg outline-none focus:border-primary"
+              className="mt-1 w-full rounded-md border border-line bg-bg px-3 py-2 text-fg outline-none focus:border-primary"
             >
-              {[
-                "Lucknow",
-                "Varanasi",
-                "Kanpur",
-                "Prayagraj",
-                "Agra",
-                "Meerut",
-                "Noida",
-                "Gorakhpur",
-                "Mumbai",
-                "Bengaluru",
-                "New Delhi",
-                "Hyderabad",
-              ].map((c) => (
+              {CITIES.map((c) => (
                 <option key={c} value={c}>
-                  {c}
+                  {c} ({CITY_TO_STATE[c]})
                 </option>
               ))}
             </select>
@@ -131,13 +145,13 @@ export function VerifyModal({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="9876543210"
-                  className="flex-1 rounded border border-line bg-bg px-3 py-2 text-fg outline-none focus:border-primary"
+                  className="flex-1 rounded-md border border-line bg-bg px-3 py-2 text-fg outline-none focus:border-primary"
                 />
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={requestOtp}
-                  className="flex items-center gap-1.5 rounded bg-primary px-3 py-2 font-bold text-bg hover:brightness-110 disabled:opacity-50"
+                  onClick={() => void requestOtp()}
+                  className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 font-bold text-white hover:brightness-110 disabled:opacity-50"
                 >
                   <Smartphone className="size-3.5" />
                   Send OTP
@@ -146,9 +160,9 @@ export function VerifyModal({
             </div>
           ) : (
             <div>
-              {devOtp && (
-                <p className="mb-2 rounded border border-cyan/40 bg-cyan/10 px-2.5 py-1.5 text-[11px] text-cyan">
-                  Local Demo OTP: <strong>{devOtp}</strong>
+              {sandboxOtp && (
+                <p className="mb-2 rounded-md border border-cyan/40 bg-cyan/10 px-2.5 py-1.5 text-[11px] text-cyan">
+                  Local Sandbox OTP (no SMS gateway configured): <strong>{sandboxOtp}</strong>
                 </p>
               )}
               <label className="block text-[10px] uppercase text-muted">Enter 6-Digit OTP</label>
@@ -156,14 +170,14 @@ export function VerifyModal({
                 <input
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder="123456"
-                  className="flex-1 rounded border border-line bg-bg px-3 py-2 text-fg outline-none focus:border-primary"
+                  placeholder="6-digit code"
+                  className="flex-1 rounded-md border border-line bg-bg px-3 py-2 text-fg outline-none focus:border-primary"
                 />
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={verifyOtp}
-                  className="rounded bg-primary px-4 py-2 font-bold text-bg hover:brightness-110 disabled:opacity-50"
+                  onClick={() => void verifyOtp()}
+                  className="rounded-md bg-primary px-4 py-2 font-bold text-white hover:brightness-110 disabled:opacity-50"
                 >
                   Verify 1.0x
                 </button>

@@ -6,3 +6,8 @@ screenshots/
 data/*.sqlite-wal
 data/*.sqlite-shm
 .DS_Store
+.neon
+.env
+.env.local
+.env.*.local
+

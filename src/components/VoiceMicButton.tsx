@@ -17,10 +17,12 @@ export function VoiceMicButton({
   lang,
   onTranscript,
   label,
+  compact = false,
 }: {
   lang: Language;
   onTranscript: (text: string) => void;
   label?: string;
+  compact?: boolean;
 }) {
   const [listening, setListening] = useState(false);
   const [unsupported, setUnsupported] = useState(false);
@@ -68,7 +70,8 @@ export function VoiceMicButton({
             ? "हिंदी या अंग्रेज़ी में बोलकर लिखें"
             : "Speak in Hindi or English (Voice Input)"
       }
-      className={`flex items-center gap-1 rounded border px-2 py-1 font-mono text-[10px] transition-colors ${
+      aria-label={label ?? "Voice input"}
+      className={`flex items-center gap-1 rounded-md border px-2 py-1.5 font-mono text-[10px] transition-colors ${
         listening
           ? "border-crimson bg-crimson/15 text-crimson font-bold animate-pulse"
           : unsupported
@@ -76,8 +79,8 @@ export function VoiceMicButton({
             : "border-line bg-surface text-fg hover:border-primary"
       }`}
     >
-      {listening ? <MicOff className="size-3" /> : <Mic className="size-3 text-primary" />}
-      <span>{unsupported ? "No Mic" : listening ? "Listening..." : label ?? "Voice"}</span>
+      {listening ? <MicOff className="size-3.5" /> : <Mic className="size-3.5 text-primary" />}
+      {!compact && <span>{unsupported ? "No Mic" : listening ? "Listening..." : label ?? "Voice"}</span>}
     </button>
   );
 }

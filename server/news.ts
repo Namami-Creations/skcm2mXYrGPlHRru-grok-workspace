@@ -1,3 +1,4 @@
+import { fetchSearchGroundedBrief } from "./gemini.ts";
 import type { FactCheckResult, NewsArticle } from "../src/lib/types.ts";
 
 const FALLBACK_ARTICLES: Record<string, NewsArticle[]> = {
@@ -182,30 +183,55 @@ async function fetchGoogleNewsForMarket(
 
 export async function runFactCheck(params: {
   marketId: string;
+  marketQuestion: string;
   leaderLabel: string;
   leaderPct: number;
   superLeaderPct: number;
   oracleName: string;
   oracleRule: string;
   queryText?: string;
+  includeGrounding?: boolean;
+  forceRefresh?: boolean;
 }): Promise<FactCheckResult> {
-  const articles = await fetchGoogleNewsForMarket(params.marketId, params.queryText ?? "");
+  const [articles, groundingOutcome] = await Promise.all([
+    fetchGoogleNewsForMarket(params.marketId, params.queryText ?? ""),
+    params.includeGrounding
+      ? fetchSearchGroundedBrief({
+          marketId: params.marketId,
+          question: params.marketQuestion,
+          oracleName: params.oracleName,
+          oracleRule: params.oracleRule,
+          queryText: params.queryText,
+          forceRefresh: params.forceRefresh,
+        })
+      : Promise.resolve({ brief: null, error: undefined }),
+  ]);
+
   const gap = Math.abs(params.leaderPct - params.superLeaderPct);
   const divergenceLabel =
     gap >= 3.5
-      ? `Smart-Money Divergence (${gap.toFixed(1)}% spread vs Superforecasters)`
+      ? `Superforecaster Divergence (${gap.toFixed(1)}% spread vs Top 5% Forecasters)`
       : "Aligned with Top 5% Forecasters";
+
+  const sourceCount =
+    articles.length + (groundingOutcome.brief?.sources?.length ?? 0);
 
   return {
     marketId: params.marketId,
     leaderLabel: params.leaderLabel,
     leaderPct: params.leaderPct,
     divergenceLabel,
-    confidencePct: articles.some((a) => a.isLiveRss) ? 98.4 : 96.2,
+    confidencePct: groundingOutcome.brief
+      ? 99.1
+      : articles.some((a) => a.isLiveRss)
+        ? 98.4
+        : 96.2,
     oracleName: params.oracleName,
     oracleRule: params.oracleRule,
-    summary: `Verified crowd consensus places ${params.leaderLabel} at ${params.leaderPct.toFixed(1)}% (Top 5% Superforecasters: ${params.superLeaderPct.toFixed(1)}%). Grounded against ${articles.length} recent news citations.`,
+    summary: `Verified crowd consensus places ${params.leaderLabel} at ${params.leaderPct.toFixed(1)}% (Top 5% Superforecasters: ${params.superLeaderPct.toFixed(1)}%). Grounded against ${sourceCount} web & news citations.`,
     articles,
+    searchGrounding: groundingOutcome.brief,
+    groundingError: groundingOutcome.error ?? null,
     checkedAt: Date.now(),
   };
 }

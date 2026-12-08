@@ -12,9 +12,28 @@
     "smoke": "node scripts/browser-smoke.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1178.0",
+    "@aws-sdk/s3-request-presigner": "^3.1178.0",
+    "@dr.pogodin/react-helmet": "^3.3.3",
+    "@google/genai": "^3.6.1",
+    "@neon/auth": "^0.8.2",
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11",
+    "@neon/functions": "^0.11.0",
+    "@neon/realtime": "^0.2.2",
+    "@neon/realtime-react": "^0.2.0",
+    "@types/d3": "^7.4.3",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "d3": "^7.9.2",
+    "framer-motion": "^14.14.0",
+    "jose": "^6.2.18",
     "lucide-react": "^0.510.0",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "react-router": "^8.5.3"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.4",
